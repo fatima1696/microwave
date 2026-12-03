@@ -1,0 +1,20 @@
+{
+  "engine": "estimate",
+  "sentences": [
+    "You can measure the speed of light with a microwave and a chocolate bar.",
+    "Take out the spinning plate.",
+    "Heat the chocolate for a short time.",
+    "Only some spots melt.",
+    "Microwaves are waves, so they form strong and weak spots inside the box.",
+    "The melted spots are about 6 cm apart.",
+    "That gap is half a wavelength.",
+    "So the full wavelength is about 12 cm.",
+    "The back of the microwave lists its frequency: 2.45 GHz.",
+    "Multiply the wavelength by the frequency.",
+    "The answer is close to 300,000 km per second.",
+    "That is the speed of light."
+  ],
+  "sentenceTimes": [0.45, 5.3, 7.6, 10.5, 12.6, 17.7, 21.0, 23.7, 27.0, 31.2, 33.9, 37.6],
+  "sentenceEnds": [5.0, 7.3, 10.2, 12.3, 17.4, 20.7, 23.4, 26.7, 30.9, 33.6, 37.3, 39.8],
+  "durationSec": 41.6
+}

@@ -1,0 +1,12 @@
+You can measure the speed of light with a microwave and a chocolate bar.
+Take out the spinning plate.
+Heat the chocolate for a short time.
+Only some spots melt.
+Microwaves are waves, so they form strong and weak spots inside the box.
+The melted spots are about 6 cm apart.
+That gap is half a wavelength.
+So the full wavelength is about 12 cm.
+The back of the microwave lists its frequency: 2.45 GHz.
+Multiply the wavelength by the frequency.
+The answer is close to 300,000 km per second.
+That is the speed of light.
