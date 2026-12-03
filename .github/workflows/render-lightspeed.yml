@@ -1,86 +1,47 @@
-name: Render LightSpeed video
+name: Render Microwave Speed of Light Explainer
 
 on:
   workflow_dispatch:
-    inputs:
-      frames:
-        description: "Frame range, e.g. 0-150 for a quick test. Leave empty for the full video."
-        default: "0-150"
-      tts:
-        description: "Narration engine"
-        type: choice
-        default: auto
-        options: [auto, edge]
-      scale:
-        description: "Render scale (1 = 720x1280, 1.5 = 1080x1920)"
-        default: "1"
+  push:
+    branches: [main]
 
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.11'
 
-      - name: System tools
+      - name: Install system dependencies (ffmpeg + espeak-ng + Chromium libs)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          pip install edge-tts
+          sudo apt-get install -y ffmpeg espeak-ng libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
 
-      - run: npm ci
+      - name: Install npm dependencies
+        run: npm install
 
-      - name: Self-test (pure logic)
-        run: npx tsx scripts/selftest-lightspeed.ts
+      - name: Install TTS dependency
+        run: pip install --upgrade pip && pip install edge-tts
 
-      - name: Type-check
-        run: npx tsc --noEmit
+      - name: Generate narration, SFX, and 30fps timing manifest
+        run: npm run build:audio
 
-      - name: Sound effects + music bed
-        run: python scripts/make_lightspeed_sfx.py public
+      - name: Render MP4 video
+        run: npm run render
 
-      - name: Narration (expressive, per sentence) + exact timings
-        env:
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVEN_VOICE_ID: ${{ secrets.ELEVEN_VOICE_ID }}
-          ELEVEN_MODEL: ${{ vars.ELEVEN_MODEL }}
-          TTS: ${{ inputs.tts == 'edge' && 'edge' || '' }}
-        run: node scripts/tts-lightspeed.mjs script.txt src/lightspeed/data.json
-
-      - name: Re-run self-test on the real timings
-        run: npx tsx scripts/selftest-lightspeed.ts
-
-      - name: Render
-        env:
-          FRAMES: ${{ inputs.frames }}
-          SCALE: ${{ inputs.scale }}
-        run: |
-          mkdir -p out
-          ARGS=""
-          if [ -n "$FRAMES" ]; then ARGS="--frames=$FRAMES"; fi
-          npx remotion render src/index.ts LightSpeed out/lightspeed.mp4 --gl=swangle --concurrency=2 --scale="${SCALE:-1}" $ARGS
-
-      - name: Check the MP4 has audible audio
-        run: |
-          ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 out/lightspeed.mp4 | grep -q . || { echo "no audio stream"; exit 1; }
-          ffmpeg -i out/lightspeed.mp4 -vn -af volumedetect -f null - 2> vol.txt
-          cat vol.txt | grep -E "mean_volume|max_volume"
-          MEAN=$(grep mean_volume vol.txt | sed -E 's/.*mean_volume: (-?[0-9.]+) dB.*/\1/')
-          awk -v m="$MEAN" 'BEGIN{ exit !(m > -50) }' || { echo "audio is silent"; exit 1; }
-
-      - uses: actions/upload-artifact@v4
+      - name: Upload rendered video artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: lightspeed
-          path: |
-            out/lightspeed.mp4
-            public/voice.mp3
-            src/lightspeed/data.json
+          name: microwave-speed-of-light-mp4
+          path: out/video.mp4
+          retention-days: 14
